@@ -1,0 +1,1449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AccessLearn AI™ — Live Demo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    /* ─── Design Tokens ─────────────────────────────────────── */
+    :root {
+      --ink:       #0e1117;
+      --ink-soft:  #3d4451;
+      --paper:     #f8f6f1;
+      --cream:     #ede9e0;
+      --accent:    #1a6b4a;
+      --accent-lt: #d4ede3;
+      --warn:      #b84c1e;
+      --warn-lt:   #fce8df;
+      --info:      #1f56a3;
+      --info-lt:   #ddeafb;
+      --gold:      #c9922a;
+      --gold-lt:   #fdf3e0;
+      --border:    rgba(14,17,23,.12);
+      --radius:    10px;
+      --shadow:    0 2px 18px rgba(14,17,23,.09);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--paper);
+      color: var(--ink);
+      min-height: 100vh;
+    }
+
+    /* ─── Top Bar ───────────────────────────────────────────── */
+    header {
+      background: var(--ink);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2rem;
+      height: 58px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .logo {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.35rem;
+      letter-spacing: -.5px;
+    }
+    .logo span { color: #6ee7b7; }
+    .badge-sdg {
+      font-size: .7rem;
+      font-weight: 600;
+      letter-spacing: .08em;
+      background: #1a6b4a;
+      color: #fff;
+      padding: 3px 10px;
+      border-radius: 20px;
+    }
+
+    /* ─── Hero ──────────────────────────────────────────────── */
+    .hero {
+      background: var(--ink);
+      color: #fff;
+      padding: 3.5rem 2rem 3rem;
+      text-align: center;
+    }
+    .hero h1 {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(2rem, 5vw, 3.4rem);
+      line-height: 1.12;
+      margin-bottom: .9rem;
+    }
+    .hero h1 em { color: #6ee7b7; font-style: italic; }
+    .hero p {
+      max-width: 580px;
+      margin: 0 auto 1.8rem;
+      color: #b8bdc8;
+      line-height: 1.7;
+      font-size: 1.05rem;
+    }
+    .hero-chips { display: flex; gap: .6rem; justify-content: center; flex-wrap: wrap; }
+    .chip {
+      font-size: .72rem;
+      font-weight: 600;
+      letter-spacing: .07em;
+      text-transform: uppercase;
+      border: 1px solid rgba(255,255,255,.2);
+      padding: 5px 13px;
+      border-radius: 20px;
+      color: #d1d5db;
+    }
+
+    /* ─── API Key Setup ─────────────────────────────────────── */
+    .api-banner {
+      background: var(--gold-lt);
+      border: 1.5px solid var(--gold);
+      border-radius: var(--radius);
+      padding: 1.1rem 1.4rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .api-banner .icon { font-size: 1.4rem; flex-shrink: 0; }
+    .api-banner p { font-size: .88rem; color: var(--ink-soft); flex: 1; min-width: 200px; }
+    .api-banner strong { color: var(--ink); }
+    .api-row { display: flex; gap: .6rem; flex-wrap: wrap; flex: 2; min-width: 260px; }
+    .api-row input {
+      flex: 1;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .82rem;
+      border: 1.5px solid var(--border);
+      border-radius: 7px;
+      padding: .5rem .9rem;
+      background: #fff;
+      outline: none;
+    }
+    .api-row input:focus { border-color: var(--accent); }
+
+    /* ─── Layout ────────────────────────────────────────────── */
+    .main { max-width: 980px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+    .section-title {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.55rem;
+      margin-bottom: 1.2rem;
+      color: var(--ink);
+    }
+    .section-title span { color: var(--accent); }
+
+    /* ─── Step Tabs ─────────────────────────────────────────── */
+    .step-tabs {
+      display: flex;
+      gap: 0;
+      border-bottom: 2px solid var(--border);
+      margin-bottom: 2rem;
+      overflow-x: auto;
+    }
+    .step-tab {
+      padding: .7rem 1.4rem;
+      font-size: .88rem;
+      font-weight: 600;
+      color: var(--ink-soft);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -2px;
+      white-space: nowrap;
+      user-select: none;
+      transition: all .15s;
+    }
+    .step-tab:hover { color: var(--accent); }
+    .step-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+    .step-tab .num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px; height: 20px;
+      border-radius: 50%;
+      background: var(--cream);
+      font-size: .72rem;
+      margin-right: 7px;
+    }
+    .step-tab.active .num { background: var(--accent); color: #fff; }
+
+    .step-panel { display: none; }
+    .step-panel.active { display: block; }
+
+    /* ─── Upload Zone ───────────────────────────────────────── */
+    .upload-area {
+      border: 2px dashed var(--border);
+      border-radius: 14px;
+      padding: 2.5rem 2rem;
+      text-align: center;
+      background: #fff;
+      cursor: pointer;
+      transition: border-color .2s, background .2s;
+      position: relative;
+    }
+    .upload-area:hover, .upload-area.drag-over {
+      border-color: var(--accent);
+      background: var(--accent-lt);
+    }
+    .upload-area input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+    .upload-icon { font-size: 2.8rem; margin-bottom: .7rem; }
+    .upload-area h3 { font-size: 1.05rem; margin-bottom: .4rem; }
+    .upload-area p { font-size: .85rem; color: var(--ink-soft); }
+    .or-divider {
+      text-align: center;
+      color: var(--ink-soft);
+      font-size: .8rem;
+      margin: 1.2rem 0;
+      position: relative;
+    }
+    .or-divider::before, .or-divider::after {
+      content: '';
+      position: absolute;
+      top: 50%; width: calc(50% - 24px);
+      height: 1px; background: var(--border);
+    }
+    .or-divider::before { left: 0; }
+    .or-divider::after { right: 0; }
+
+    /* ─── Sample Content Picker ─────────────────────────────── */
+    .sample-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: .8rem;
+    }
+    .sample-card {
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem 1.2rem;
+      cursor: pointer;
+      background: #fff;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    .sample-card:hover { border-color: var(--accent); box-shadow: var(--shadow); }
+    .sample-card.selected { border-color: var(--accent); background: var(--accent-lt); }
+    .sample-card .tag {
+      font-size: .68rem;
+      font-weight: 700;
+      letter-spacing: .08em;
+      color: var(--accent);
+      text-transform: uppercase;
+      margin-bottom: .3rem;
+    }
+    .sample-card h4 { font-size: .9rem; margin-bottom: .3rem; }
+    .sample-card p { font-size: .78rem; color: var(--ink-soft); line-height: 1.5; }
+
+    /* ─── Textarea ──────────────────────────────────────────── */
+    textarea {
+      width: 100%;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem;
+      font-family: 'DM Sans', sans-serif;
+      font-size: .9rem;
+      line-height: 1.7;
+      resize: vertical;
+      background: #fff;
+      outline: none;
+      color: var(--ink);
+    }
+    textarea:focus { border-color: var(--accent); }
+
+    /* ─── Buttons ───────────────────────────────────────────── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: .5rem;
+      padding: .65rem 1.4rem;
+      border-radius: 8px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: .9rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: opacity .15s, transform .1s;
+    }
+    .btn:active { transform: scale(.97); }
+    .btn:disabled { opacity: .45; cursor: not-allowed; }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: #155c3e; }
+    .btn-outline {
+      background: transparent;
+      border: 1.5px solid var(--border);
+      color: var(--ink);
+    }
+    .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-sm { padding: .4rem 1rem; font-size: .82rem; }
+    .btn-warn { background: var(--warn); color: #fff; }
+    .btn-warn:hover:not(:disabled) { background: #963f18; }
+
+    /* ─── Score Card ────────────────────────────────────────── */
+    .score-card {
+      background: var(--ink);
+      color: #fff;
+      border-radius: 14px;
+      padding: 2rem;
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.5rem;
+    }
+    .score-ring-wrap { position: relative; flex-shrink: 0; }
+    .score-ring-wrap svg { width: 110px; height: 110px; transform: rotate(-90deg); }
+    .score-ring-bg { stroke: rgba(255,255,255,.15); fill: none; stroke-width: 9; }
+    .score-ring-fg { fill: none; stroke-width: 9; stroke-linecap: round; transition: stroke-dashoffset 1s ease; }
+    .score-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .score-num { font-family: 'DM Serif Display', serif; font-size: 1.9rem; line-height: 1; }
+    .score-denom { font-size: .7rem; color: rgba(255,255,255,.5); }
+    .score-meta h2 { font-family: 'DM Serif Display', serif; font-size: 1.6rem; margin-bottom: .5rem; }
+    .score-meta p { color: #b8bdc8; font-size: .92rem; line-height: 1.6; }
+    .score-grade {
+      display: inline-block;
+      margin-top: .6rem;
+      font-size: .75rem;
+      font-weight: 700;
+      letter-spacing: .07em;
+      padding: 4px 12px;
+      border-radius: 20px;
+    }
+    .grade-poor { background: var(--warn); }
+    .grade-fair { background: var(--gold); }
+    .grade-good { background: var(--accent); }
+
+    /* ─── Issue Buckets ─────────────────────────────────────── */
+    .issue-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: .9rem;
+      margin-bottom: 1.5rem;
+    }
+    .issue-bucket {
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.1rem 1.2rem;
+    }
+    .issue-bucket .bkt-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: .6rem;
+    }
+    .issue-bucket .bkt-label {
+      font-size: .75rem;
+      font-weight: 700;
+      letter-spacing: .07em;
+      text-transform: uppercase;
+    }
+    .issue-bucket .bkt-count {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.8rem;
+    }
+    .issue-bucket .bkt-desc { font-size: .8rem; color: var(--ink-soft); }
+    .bucket-read  { border-top: 3px solid var(--info); }
+    .bucket-incl  { border-top: 3px solid var(--warn); }
+    .bucket-wcag  { border-top: 3px solid var(--gold); }
+    .bucket-cogn  { border-top: 3px solid var(--accent); }
+
+    /* ─── Issue List ────────────────────────────────────────── */
+    .issue-list { display: flex; flex-direction: column; gap: .7rem; margin-bottom: 1.5rem; }
+    .issue-item {
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem 1.2rem;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: .8rem;
+      align-items: start;
+    }
+    .issue-sev {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      margin-top: 6px;
+      flex-shrink: 0;
+    }
+    .sev-high   { background: var(--warn); }
+    .sev-medium { background: var(--gold); }
+    .sev-low    { background: var(--info); }
+    .issue-body h4 { font-size: .88rem; font-weight: 600; margin-bottom: .25rem; }
+    .issue-body p  { font-size: .82rem; color: var(--ink-soft); line-height: 1.55; }
+    .issue-tag {
+      font-size: .68rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 20px;
+      white-space: nowrap;
+    }
+    .tag-read  { background: var(--info-lt);  color: var(--info); }
+    .tag-incl  { background: var(--warn-lt);  color: var(--warn); }
+    .tag-wcag  { background: var(--gold-lt);  color: var(--gold); }
+    .tag-cogn  { background: var(--accent-lt);color: var(--accent); }
+
+    /* ─── Before / After ────────────────────────────────────── */
+    .ba-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+    @media (max-width: 640px) { .ba-pair { grid-template-columns: 1fr; } }
+    .ba-box {
+      border-radius: var(--radius);
+      padding: 1.2rem;
+      font-size: .88rem;
+      line-height: 1.7;
+    }
+    .ba-box.before {
+      background: var(--warn-lt);
+      border: 1.5px solid #f0b49a;
+    }
+    .ba-box.after {
+      background: var(--accent-lt);
+      border: 1.5px solid #8dd4b5;
+    }
+    .ba-label {
+      font-size: .7rem;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      margin-bottom: .5rem;
+    }
+    .ba-box.before .ba-label { color: var(--warn); }
+    .ba-box.after  .ba-label { color: var(--accent); }
+    .metric-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: .3rem;
+      font-size: .73rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 20px;
+      margin-top: .6rem;
+      margin-right: .3rem;
+    }
+    .pill-bad  { background: var(--warn-lt);  color: var(--warn); }
+    .pill-good { background: var(--accent-lt);color: var(--accent); }
+
+    /* ─── Rewrite Panel ─────────────────────────────────────── */
+    .rewrite-item {
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.2rem;
+      margin-bottom: .9rem;
+    }
+    .rewrite-item h4 {
+      font-size: .9rem;
+      font-weight: 700;
+      margin-bottom: .8rem;
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+    }
+    .action-row {
+      display: flex;
+      gap: .5rem;
+      margin-top: .9rem;
+      flex-wrap: wrap;
+    }
+
+    /* ─── Compliance PDF preview ────────────────────────────── */
+    .compliance-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .85rem;
+      background: #fff;
+      border-radius: var(--radius);
+      overflow: hidden;
+      border: 1.5px solid var(--border);
+    }
+    .compliance-table th {
+      background: var(--ink);
+      color: #fff;
+      text-align: left;
+      padding: .7rem 1rem;
+      font-size: .78rem;
+      letter-spacing: .04em;
+    }
+    .compliance-table td {
+      padding: .7rem 1rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    .compliance-table tr:last-child td { border-bottom: none; }
+    .status-pass { color: var(--accent); font-weight: 600; }
+    .status-fail { color: var(--warn); font-weight: 600; }
+    .status-warn { color: var(--gold); font-weight: 600; }
+
+    /* ─── Loader ────────────────────────────────────────────── */
+    .loader-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+      gap: 1rem;
+    }
+    .spinner {
+      width: 40px; height: 40px;
+      border: 3px solid var(--cream);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loader-text { font-size: .9rem; color: var(--ink-soft); }
+    .streaming-box {
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.2rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .8rem;
+      line-height: 1.8;
+      color: var(--ink-soft);
+      min-height: 140px;
+      max-height: 360px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .cursor { display: inline-block; width: 8px; height: 1em; background: var(--accent); animation: blink .8s infinite; vertical-align: text-bottom; }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+    /* ─── Workflow diagram ──────────────────────────────────── */
+    .workflow { display: flex; gap: 0; align-items: stretch; overflow-x: auto; margin-bottom: 2rem; }
+    .wf-step {
+      flex: 1;
+      min-width: 120px;
+      background: #fff;
+      border: 1.5px solid var(--border);
+      padding: 1.1rem .9rem;
+      text-align: center;
+      position: relative;
+    }
+    .wf-step:first-child { border-radius: var(--radius) 0 0 var(--radius); }
+    .wf-step:last-child  { border-radius: 0 var(--radius) var(--radius) 0; }
+    .wf-step + .wf-step::before {
+      content: '→';
+      position: absolute;
+      left: -14px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: var(--cream);
+      padding: 2px 3px;
+      font-size: .8rem;
+      color: var(--ink-soft);
+    }
+    .wf-icon { font-size: 1.6rem; margin-bottom: .4rem; }
+    .wf-step h4 { font-size: .8rem; font-weight: 700; margin-bottom: .2rem; }
+    .wf-step p  { font-size: .72rem; color: var(--ink-soft); }
+    .wf-step.active-step { background: var(--accent-lt); border-color: var(--accent); }
+
+    /* ─── Toast ─────────────────────────────────────────────── */
+    #toast {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      background: var(--ink);
+      color: #fff;
+      padding: .7rem 1.3rem;
+      border-radius: 8px;
+      font-size: .88rem;
+      z-index: 9999;
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: all .25s;
+    }
+    #toast.show { opacity: 1; transform: none; }
+
+    /* ─── Misc ──────────────────────────────────────────────── */
+    .row   { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
+    .mt-1  { margin-top: .7rem; }
+    .mt-2  { margin-top: 1.3rem; }
+    .mt-3  { margin-top: 2rem; }
+    .mb-1  { margin-bottom: .7rem; }
+    .label { font-size: .8rem; font-weight: 600; color: var(--ink-soft); margin-bottom: .35rem; }
+    .hint  { font-size: .78rem; color: var(--ink-soft); }
+    .divider { border: none; border-top: 1px solid var(--border); margin: 1.8rem 0; }
+    hr.divider { margin: 1.6rem 0; }
+
+    .result-area { display: none; }
+    .result-area.visible { display: block; }
+
+    footer {
+      border-top: 1px solid var(--border);
+      text-align: center;
+      padding: 1.5rem;
+      font-size: .78rem;
+      color: var(--ink-soft);
+    }
+    footer a { color: var(--accent); text-decoration: none; }
+  </style>
+</head>
+<body>
+
+<!-- ── Header ──────────────────────────────────────────────── -->
+<header>
+  <div class="logo">Access<span>Learn</span> AI™</div>
+  <div style="display:flex;gap:.8rem;align-items:center">
+    <span class="badge-sdg">SDG 4.5</span>
+    <span style="font-size:.75rem;color:#6b7280;">Equilearn Labs Demo</span>
+  </div>
+</header>
+
+<!-- ── Hero ────────────────────────────────────────────────── -->
+<section class="hero">
+  <h1>Make Learning <em>Accessible</em><br>for Every Student</h1>
+  <p>Paste or upload any learning content. Our AI audits it for readability, WCAG 2.2 compliance, inclusive language, and cognitive load — then rewrites it in seconds.</p>
+  <div class="hero-chips">
+    <span class="chip">Flesch-Kincaid</span>
+    <span class="chip">WCAG 2.2 AA</span>
+    <span class="chip">UDL Framework</span>
+    <span class="chip">Inclusive Language</span>
+    <span class="chip">Alt-Text Gen</span>
+    <span class="chip">EAL-Friendly</span>
+  </div>
+</section>
+
+<!-- ── Main ─────────────────────────────────────────────────── -->
+<main class="main">
+
+  <!-- API Key -->
+  <div class="api-banner mb-1">
+    <div class="icon">🔑</div>
+    <div style="flex:1;min-width:180px">
+      <p><strong>Enter your Anthropic API key</strong> to activate the live AI engine. Your key never leaves your browser — it's sent directly to api.anthropic.com from your device.</p>
+    </div>
+    <div class="api-row">
+      <input type="password" id="apiKey" placeholder="sk-ant-api03-..." />
+      <button class="btn btn-outline btn-sm" onclick="saveKey()">Save</button>
+    </div>
+  </div>
+
+  <hr class="divider" />
+
+  <!-- Workflow diagram -->
+  <p class="section-title">How It Works</p>
+  <div class="workflow" id="workflowDiagram">
+    <div class="wf-step active-step" id="wf0">
+      <div class="wf-icon">📄</div>
+      <h4>1. Input</h4>
+      <p>Paste or pick sample content</p>
+    </div>
+    <div class="wf-step" id="wf1">
+      <div class="wf-icon">🔍</div>
+      <h4>2. Analyse</h4>
+      <p>AI scans all accessibility dimensions</p>
+    </div>
+    <div class="wf-step" id="wf2">
+      <div class="wf-icon">📊</div>
+      <h4>3. Score</h4>
+      <p>Issues bucketed & prioritised</p>
+    </div>
+    <div class="wf-step" id="wf3">
+      <div class="wf-icon">✏️</div>
+      <h4>4. Rewrite</h4>
+      <p>Plain-language alternatives generated</p>
+    </div>
+    <div class="wf-step" id="wf4">
+      <div class="wf-icon">✅</div>
+      <h4>5. Export</h4>
+      <p>Compliance report ready</p>
+    </div>
+  </div>
+
+  <!-- Step Tabs -->
+  <div class="step-tabs">
+    <div class="step-tab active" data-panel="input" onclick="switchTab(this,'input')">
+      <span class="num">1</span>Content Input
+    </div>
+    <div class="step-tab" data-panel="analysis" onclick="switchTab(this,'analysis')">
+      <span class="num">2</span>Analysis & Score
+    </div>
+    <div class="step-tab" data-panel="rewrite" onclick="switchTab(this,'rewrite')">
+      <span class="num">3</span>Rewrites
+    </div>
+    <div class="step-tab" data-panel="compliance" onclick="switchTab(this,'compliance')">
+      <span class="num">4</span>Compliance Report
+    </div>
+  </div>
+
+  <!-- ── PANEL 1 — INPUT ─────────────────────────────────── -->
+  <div class="step-panel active" id="panel-input">
+    <p class="section-title">Upload or Paste <span>Learning Content</span></p>
+
+    <div class="upload-area mb-1" id="dropZone"
+         ondragover="dragOver(event)" ondragleave="dragLeave(event)" ondrop="dropFile(event)">
+      <input type="file" id="fileInput" accept=".txt,.md,.html,.docx" onchange="readFile(event)" />
+      <div class="upload-icon">🗂️</div>
+      <h3>Drag & drop a .txt / .docx / .md file here</h3>
+      <p>or click to browse — text content will be extracted automatically</p>
+    </div>
+
+    <div class="or-divider">or choose a built-in example</div>
+
+    <div class="sample-grid mb-1">
+      <div class="sample-card" onclick="loadSample('psych')">
+        <div class="tag">Psychology • Year 1</div>
+        <h4>Cognitive Dissonance Lecture</h4>
+        <p>ANU PSY1001 — from the AccessLearn pilot. Grade 18 readability, missing alt-text.</p>
+      </div>
+      <div class="sample-card" onclick="loadSample('stem')">
+        <div class="tag">Engineering • Year 2</div>
+        <h4>Fluid Mechanics Module</h4>
+        <p>Dense STEM content with ableist phrasing and no plain-language summaries.</p>
+      </div>
+      <div class="sample-card" onclick="loadSample('hr')">
+        <div class="tag">Corporate L&D</div>
+        <h4>Workplace Diversity Training</h4>
+        <p>HR onboarding script with gendered language and high cognitive load.</p>
+      </div>
+      <div class="sample-card" onclick="loadSample('custom')">
+        <div class="tag">Custom</div>
+        <h4>Paste Your Own Content</h4>
+        <p>Type or paste any learning material below for instant analysis.</p>
+      </div>
+    </div>
+
+    <div class="label mt-2">Learning Content</div>
+    <textarea id="contentInput" rows="12" placeholder="Paste your learning content here, or select a sample above…"></textarea>
+
+    <div class="label mt-2">Additional Instructions (optional)</div>
+    <textarea id="instructionsInput" rows="2" placeholder="e.g. Use ANU style guide. Keep discipline-specific terms. Focus on first-year audience."></textarea>
+
+    <div class="row mt-2">
+      <button class="btn btn-primary" onclick="runAnalysis()">
+        🔍 Analyse Content
+      </button>
+      <span class="hint">Powered by Claude claude-sonnet-4-20250514 via Anthropic API</span>
+    </div>
+  </div>
+
+  <!-- ── PANEL 2 — ANALYSIS ──────────────────────────────── -->
+  <div class="step-panel" id="panel-analysis">
+
+    <div id="analysisLoading" class="loader-wrap" style="display:none">
+      <div class="spinner"></div>
+      <div class="loader-text" id="loadingMsg">Parsing content and running accessibility checks…</div>
+      <div class="streaming-box" id="streamBox"></div>
+    </div>
+
+    <div class="result-area" id="analysisResult">
+      <p class="section-title">Accessibility <span>Score & Issues</span></p>
+
+      <!-- Score Card -->
+      <div class="score-card" id="scoreCard">
+        <div class="score-ring-wrap">
+          <svg viewBox="0 0 110 110">
+            <circle class="score-ring-bg" cx="55" cy="55" r="46"/>
+            <circle class="score-ring-fg" id="scoreRingFg" cx="55" cy="55" r="46"
+              stroke="#6ee7b7"
+              stroke-dasharray="289"
+              stroke-dashoffset="289"/>
+          </svg>
+          <div class="score-center">
+            <span class="score-num" id="scoreNum">—</span>
+            <span class="score-denom">/100</span>
+          </div>
+        </div>
+        <div class="score-meta">
+          <h2 id="scoreLabel">Analysing…</h2>
+          <p id="scoreDesc">Running accessibility checks across all four dimensions.</p>
+          <span class="score-grade" id="scoreGrade"></span>
+        </div>
+      </div>
+
+      <!-- Issue buckets -->
+      <div class="issue-grid" id="issueBuckets">
+        <div class="issue-bucket bucket-read">
+          <div class="bkt-head">
+            <span class="bkt-label" style="color:var(--info)">Readability</span>
+            <span style="font-size:1.3rem">📖</span>
+          </div>
+          <div class="bkt-count" id="countRead">—</div>
+          <div class="bkt-desc" id="descRead">Issues found</div>
+        </div>
+        <div class="issue-bucket bucket-incl">
+          <div class="bkt-head">
+            <span class="bkt-label" style="color:var(--warn)">Inclusive Language</span>
+            <span style="font-size:1.3rem">🗣️</span>
+          </div>
+          <div class="bkt-count" id="countIncl">—</div>
+          <div class="bkt-desc" id="descIncl">Issues found</div>
+        </div>
+        <div class="issue-bucket bucket-wcag">
+          <div class="bkt-head">
+            <span class="bkt-label" style="color:var(--gold)">WCAG 2.2</span>
+            <span style="font-size:1.3rem">♿</span>
+          </div>
+          <div class="bkt-count" id="countWcag">—</div>
+          <div class="bkt-desc" id="descWcag">Issues found</div>
+        </div>
+        <div class="issue-bucket bucket-cogn">
+          <div class="bkt-head">
+            <span class="bkt-label" style="color:var(--accent)">Cognitive Load</span>
+            <span style="font-size:1.3rem">🧠</span>
+          </div>
+          <div class="bkt-count" id="countCogn">—</div>
+          <div class="bkt-desc" id="descCogn">Issues found</div>
+        </div>
+      </div>
+
+      <!-- Issue list -->
+      <div class="label mb-1">Prioritised Issues (highest impact first)</div>
+      <div class="issue-list" id="issueList"></div>
+
+      <button class="btn btn-primary mt-2" onclick="switchTabById('rewrite')">
+        ✏️ View AI Rewrites →
+      </button>
+    </div>
+  </div>
+
+  <!-- ── PANEL 3 — REWRITES ──────────────────────────────── -->
+  <div class="step-panel" id="panel-rewrite">
+    <p class="section-title">Before & After <span>Rewrites</span></p>
+    <p class="hint mb-1">Review each suggested improvement. Accept, edit, or reject — only the changes you approve are applied.</p>
+
+    <div id="rewriteLoading" class="loader-wrap" style="display:none">
+      <div class="spinner"></div>
+      <div class="loader-text">Generating accessible rewrites…</div>
+      <div class="streaming-box" id="rewriteStreamBox"></div>
+    </div>
+
+    <div class="result-area" id="rewriteResult">
+      <div id="baSection"></div>
+      <div id="rewriteList"></div>
+      <button class="btn btn-primary mt-2" onclick="switchTabById('compliance')">
+        📋 Generate Compliance Report →
+      </button>
+    </div>
+  </div>
+
+  <!-- ── PANEL 4 — COMPLIANCE ───────────────────────────── -->
+  <div class="step-panel" id="panel-compliance">
+    <p class="section-title">WCAG 2.2 <span>Compliance Report</span></p>
+    <p class="hint mb-1">Export-ready report for auditors, LMS administrators, and disability inclusion officers.</p>
+
+    <div id="complianceLoading" class="loader-wrap" style="display:none">
+      <div class="spinner"></div>
+      <div class="loader-text">Building compliance report…</div>
+    </div>
+
+    <div class="result-area" id="complianceResult">
+      <div id="complianceContent"></div>
+      <div class="row mt-2">
+        <button class="btn btn-primary" onclick="exportReport()">⬇️ Download Report (.txt)</button>
+        <button class="btn btn-outline" onclick="copyReport()">📋 Copy to Clipboard</button>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  AccessLearn AI™ &mdash; Equilearn Labs Pty Ltd &mdash; BUSS5220 Case Study Demo &bull;
+  Aligned with <a href="https://sdgs.un.org/goals/goal4" target="_blank">SDG 4 — Quality Education (Target 4.5)</a>
+  &bull; Built for GitHub Pages hosting
+</footer>
+
+<div id="toast"></div>
+
+<!-- ═══════════════════ JAVASCRIPT ═══════════════════════════ -->
+<script>
+// ── State ──────────────────────────────────────────────────
+let apiKey = localStorage.getItem('al_api_key') || '';
+let currentContent = '';
+let analysisData = null;   // raw JSON from Claude
+let rewriteData  = null;
+let complianceData = null;
+
+if (apiKey) document.getElementById('apiKey').value = apiKey;
+
+// ── Key Management ─────────────────────────────────────────
+function saveKey() {
+  apiKey = document.getElementById('apiKey').value.trim();
+  localStorage.setItem('al_api_key', apiKey);
+  toast('API key saved ✓');
+}
+
+// ── Tab Switching ──────────────────────────────────────────
+function switchTab(el, panelId) {
+  document.querySelectorAll('.step-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.step-panel').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('panel-' + panelId).classList.add('active');
+}
+function switchTabById(panelId) {
+  const tab = document.querySelector(`[data-panel="${panelId}"]`);
+  if (tab) switchTab(tab, panelId);
+}
+
+// ── Workflow highlighting ──────────────────────────────────
+function highlightStep(n) {
+  for (let i = 0; i <= 4; i++) {
+    const el = document.getElementById('wf'+i);
+    if (el) el.classList.toggle('active-step', i === n);
+  }
+}
+
+// ── File Drop ──────────────────────────────────────────────
+function dragOver(e)  { e.preventDefault(); document.getElementById('dropZone').classList.add('drag-over'); }
+function dragLeave(e) { document.getElementById('dropZone').classList.remove('drag-over'); }
+function dropFile(e)  {
+  e.preventDefault();
+  dragLeave(e);
+  const file = e.dataTransfer.files[0];
+  if (file) extractFile(file);
+}
+function readFile(e) { extractFile(e.target.files[0]); }
+function extractFile(file) {
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    let text = e.target.result;
+    // strip binary artefacts for docx (basic)
+    text = text.replace(/[^\x20-\x7E\n\r\t]/g, ' ').replace(/\s{3,}/g, '\n\n');
+    document.getElementById('contentInput').value = text.substring(0, 8000);
+    toast(`Loaded: ${file.name}`);
+  };
+  reader.readAsText(file);
+}
+
+// ── Sample Content ─────────────────────────────────────────
+const samples = {
+  psych: `Week 3: Cognitive Dissonance and Attitude Change — PSY1001
+
+Cognitive dissonance, a theoretical construct first articulated by Festinger (1957), posits that the simultaneous cohabitation of two or more cognitions that are psychologically inconsistent generates an aversive motivational state compelling the organism to effectuate consonance via one of several well-documented reduction mechanisms.
+
+Slide 7 — Key Mechanisms of Dissonance Reduction:
+The individual confronted with dissonant cognitions may employ: (a) consonant cognition addition, (b) dissonant cognition attenuation, or (c) relative importance recalibration of the constituent elements. Empirical substantiation is provided by a seminal paradigm in which subjects induced to articulate counter-attitudinal positions for minimal remuneration demonstrated significantly greater attitude change than those remunerated substantially (Festinger & Carlsmith, 1959).
+
+[IMAGE: A diagram showing two conflicting thought bubbles — no alt text provided]
+
+Slide 9 — Application to Learning:
+Students suffering from learned helplessness or those who are wheelchair-bound may have additional difficulties reconciling performance expectations with self-efficacy beliefs. The mentally ill student population presents particular challenges for instructors attempting to deliver equitable outcomes.
+
+Assessment: Students must demonstrate mastery through a 2500-word essay utilising APA 7th referencing conventions and referencing a minimum of twelve peer-reviewed sources indexed in PsycINFO or equivalent Tier-1 databases.`,
+
+  stem: `MECH2101 — Fluid Mechanics: Incompressible Viscous Flow
+
+The Navier-Stokes equations for incompressible Newtonian fluids, derived from the conservation of linear momentum via application of Newton's second law to an infinitesimally small fluid element, yield a set of coupled nonlinear partial differential equations whose analytical solutions are obtainable only under highly restrictive simplifying assumptions, rendering numerical methods indispensable for engineering applications of practical import.
+
+Module Objectives (verbatim from accreditation document):
+Upon successful completion of this module, the learner will be able to: (1) derive the governing equations from first principles utilising tensor notation; (2) apply dimensional analysis via the Buckingham π theorem to reduce parameter space; (3) implement finite-difference discretisation schemes with appropriate stability criteria.
+
+[FIGURE 3: CFD velocity contour plot — alt text absent]
+[FIGURE 4: Moody diagram — no description provided]
+
+Note: Students who are slow learners or who struggle conceptually should seek additional consultation during office hours. Normal students should be able to complete Problem Set 3 in under two hours.`,
+
+  hr: `Diversity & Inclusion Onboarding — Module 2: Working with Colleagues
+
+Welcome to our organisation's commitment to a diverse workforce. This module covers expectations for all staff members as they navigate our multicultural working environment.
+
+He or she should be aware that our organisation employs individuals from all walks of life. Each employee — whether a young man fresh from university or a more mature woman returning to work — brings unique value.
+
+Section 2.3 — Disability in the Workplace:
+Employees who suffer from disabilities or who are confined to wheelchairs are entitled to reasonable adjustments under the Fair Work Act. Managers should be sensitive to the special needs of abnormal employees and should avoid assigning mentally challenging tasks without first consulting HR.
+
+The organisation does not tolerate discriminatory behaviour. If you witness a colleague treating an Asian, Indigenous or other minority employee differently, report it using Form HR-14(b) available on the intranet portal located at the following URL: https://intranet.company.internal/hr-systems/forms/reporting/discrimination/version3/hr14b_2023_final_FINAL_v2.docx
+
+Test your understanding with our 47-question assessment — passing grade is 80% and you have three attempts.`,
+
+  custom: ''
+};
+
+function loadSample(key) {
+  document.querySelectorAll('.sample-card').forEach(c => c.classList.remove('selected'));
+  event.currentTarget.classList.add('selected');
+  document.getElementById('contentInput').value = samples[key] || '';
+  if (key === 'custom') {
+    document.getElementById('contentInput').focus();
+  }
+}
+
+// ── Anthropic API call (streaming-style via non-streaming fetch) ────
+async function callClaude(systemPrompt, userMsg, streamBoxId) {
+  const key = document.getElementById('apiKey').value.trim() || apiKey;
+  if (!key) { toast('⚠️ Please enter your Anthropic API key first', 4000); throw new Error('no key'); }
+
+  const streamBox = streamBoxId ? document.getElementById(streamBoxId) : null;
+  if (streamBox) streamBox.textContent = '';
+
+  const resp = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-api-key': key,
+      'anthropic-version': '2023-06-01',
+      'anthropic-dangerous-direct-browser-access': 'true'
+    },
+    body: JSON.stringify({
+      model: 'claude-sonnet-4-20250514',
+      max_tokens: 3000,
+      system: systemPrompt,
+      messages: [{ role: 'user', content: userMsg }]
+    })
+  });
+
+  if (!resp.ok) {
+    const err = await resp.json().catch(()=>({}));
+    throw new Error(err?.error?.message || `API error ${resp.status}`);
+  }
+
+  const data = await resp.json();
+  const text = data.content?.map(b => b.text || '').join('') || '';
+
+  if (streamBox) {
+    // simulate streaming for UX
+    streamBox.textContent = '';
+    let i = 0;
+    await new Promise(res => {
+      const iv = setInterval(() => {
+        streamBox.textContent += text.slice(i, i + 18);
+        streamBox.scrollTop = streamBox.scrollHeight;
+        i += 18;
+        if (i >= text.length) { clearInterval(iv); res(); }
+      }, 12);
+    });
+  }
+  return text;
+}
+
+// ── STEP 1 — ANALYSIS ──────────────────────────────────────
+async function runAnalysis() {
+  const content = document.getElementById('contentInput').value.trim();
+  if (!content) { toast('Please paste or select some content first.', 3000); return; }
+  currentContent = content;
+  const extra = document.getElementById('instructionsInput').value.trim();
+
+  // Switch to analysis panel
+  switchTabById('analysis');
+  highlightStep(1);
+
+  document.getElementById('analysisLoading').style.display = 'flex';
+  document.getElementById('analysisResult').classList.remove('visible');
+
+  const systemPrompt = `You are AccessLearn AI™, an expert accessibility auditor for learning content.
+Analyse the provided content and return ONLY a valid JSON object — no markdown fences, no preamble.
+
+JSON schema:
+{
+  "score": <integer 0-100>,
+  "scoreLabel": "<Poor|Fair|Good|Excellent>",
+  "scoreDesc": "<one sentence summary>",
+  "readabilityIssues": <integer>,
+  "readabilityDesc": "<short phrase>",
+  "inclusivityIssues": <integer>,
+  "inclusivityDesc": "<short phrase>",
+  "wcagIssues": <integer>,
+  "wcagDesc": "<short phrase>",
+  "cognitiveIssues": <integer>,
+  "cognitiveDesc": "<short phrase>",
+  "issues": [
+    {
+      "severity": "high|medium|low",
+      "type": "readability|inclusivity|wcag|cognitive",
+      "title": "<issue title>",
+      "detail": "<1-2 sentences explaining the issue and its impact on learners>"
+    }
+    ... (up to 8 issues, ranked by impact)
+  ]
+}
+
+Be specific and honest. Reference WCAG 2.2 success criteria where relevant.`;
+
+  const userMsg = `Analyse this learning content for accessibility issues:\n\n${content}${extra ? `\n\nAdditional instructions: ${extra}` : ''}`;
+
+  try {
+    const raw = await callClaude(systemPrompt, userMsg, 'streamBox');
+    const cleaned = raw.replace(/```json|```/g, '').trim();
+    analysisData = JSON.parse(cleaned);
+    renderAnalysis(analysisData);
+  } catch(e) {
+    document.getElementById('analysisLoading').style.display = 'none';
+    toast('Error: ' + e.message, 5000);
+    console.error(e);
+    return;
+  }
+
+  document.getElementById('analysisLoading').style.display = 'none';
+  document.getElementById('analysisResult').classList.add('visible');
+  highlightStep(2);
+
+  // Auto-trigger rewrites
+  generateRewrites();
+}
+
+function renderAnalysis(d) {
+  // Score ring
+  const pct = d.score / 100;
+  const circ = 289;
+  document.getElementById('scoreRingFg').style.strokeDashoffset = circ - (circ * pct);
+  document.getElementById('scoreRingFg').style.stroke = d.score >= 80 ? '#6ee7b7' : d.score >= 55 ? '#fbbf24' : '#f87171';
+  document.getElementById('scoreNum').textContent = d.score;
+  document.getElementById('scoreLabel').textContent = `${d.scoreLabel} Accessibility`;
+  document.getElementById('scoreDesc').textContent = d.scoreDesc;
+  const gradeEl = document.getElementById('scoreGrade');
+  gradeEl.textContent = d.score >= 80 ? '✅ ' + d.scoreLabel : d.score >= 55 ? '⚠️ ' + d.scoreLabel : '❌ ' + d.scoreLabel;
+  gradeEl.className = 'score-grade ' + (d.score >= 80 ? 'grade-good' : d.score >= 55 ? 'grade-fair' : 'grade-poor');
+
+  // Buckets
+  document.getElementById('countRead').textContent = d.readabilityIssues;
+  document.getElementById('descRead').textContent = d.readabilityDesc;
+  document.getElementById('countIncl').textContent = d.inclusivityIssues;
+  document.getElementById('descIncl').textContent = d.inclusivityDesc;
+  document.getElementById('countWcag').textContent = d.wcagIssues;
+  document.getElementById('descWcag').textContent = d.wcagDesc;
+  document.getElementById('countCogn').textContent = d.cognitiveIssues;
+  document.getElementById('descCogn').textContent = d.cognitiveDesc;
+
+  // Issue list
+  const tagMap = { readability:'tag-read', inclusivity:'tag-incl', wcag:'tag-wcag', cognitive:'tag-cogn' };
+  const labelMap = { readability:'Readability', inclusivity:'Inclusive Language', wcag:'WCAG 2.2', cognitive:'Cognitive Load' };
+  document.getElementById('issueList').innerHTML = (d.issues || []).map(i => `
+    <div class="issue-item">
+      <div class="issue-sev sev-${i.severity}"></div>
+      <div class="issue-body">
+        <h4>${i.title}</h4>
+        <p>${i.detail}</p>
+      </div>
+      <span class="issue-tag ${tagMap[i.type] || 'tag-read'}">${labelMap[i.type] || i.type}</span>
+    </div>`).join('');
+}
+
+// ── STEP 2 — REWRITES ──────────────────────────────────────
+async function generateRewrites() {
+  if (!currentContent) return;
+  const extra = document.getElementById('instructionsInput').value.trim();
+
+  document.getElementById('rewriteLoading').style.display = 'flex';
+  document.getElementById('rewriteResult').classList.remove('visible');
+
+  const systemPrompt = `You are AccessLearn AI™. Rewrite problematic passages from the provided learning content to be more accessible.
+Return ONLY valid JSON — no markdown fences.
+
+Schema:
+{
+  "rewrites": [
+    {
+      "location": "<slide/section/paragraph title>",
+      "type": "readability|inclusivity|wcag|cognitive",
+      "before": "<exact original text snippet, max 150 words>",
+      "after": "<improved version>",
+      "readingGradeBefore": "<e.g. Grade 18>",
+      "readingGradeAfter": "<e.g. Grade 8>",
+      "explanation": "<1 sentence: what changed and why>"
+    }
+    ... (3-5 most impactful rewrites)
+  ]
+}`;
+
+  try {
+    const raw = await callClaude(systemPrompt,
+      `Rewrite the most impactful accessibility issues in this learning content:\n\n${currentContent}${extra ? `\n\nInstructions: ${extra}` : ''}`,
+      'rewriteStreamBox');
+    const cleaned = raw.replace(/```json|```/g, '').trim();
+    rewriteData = JSON.parse(cleaned);
+    renderRewrites(rewriteData);
+  } catch(e) {
+    document.getElementById('rewriteLoading').style.display = 'none';
+    toast('Rewrite error: ' + e.message, 5000);
+    return;
+  }
+
+  document.getElementById('rewriteLoading').style.display = 'none';
+  document.getElementById('rewriteResult').classList.add('visible');
+  highlightStep(3);
+  generateCompliance();
+}
+
+function renderRewrites(d) {
+  const tagMap = { readability:'tag-read', inclusivity:'tag-incl', wcag:'tag-wcag', cognitive:'tag-cogn' };
+  const ba = document.getElementById('baSection');
+  const list = document.getElementById('rewriteList');
+
+  // Before/After hero for first rewrite
+  if (d.rewrites && d.rewrites.length > 0) {
+    const r0 = d.rewrites[0];
+    ba.innerHTML = `
+      <div class="label mb-1">📖 Highest-Impact Rewrite — ${r0.location}</div>
+      <div class="ba-pair">
+        <div class="ba-box before">
+          <div class="ba-label">Before</div>
+          <div>${escHtml(r0.before)}</div>
+          ${r0.readingGradeBefore ? `<span class="metric-pill pill-bad">📊 Reading ${r0.readingGradeBefore}</span>` : ''}
+        </div>
+        <div class="ba-box after">
+          <div class="ba-label">After — AccessLearn AI™</div>
+          <div>${escHtml(r0.after)}</div>
+          ${r0.readingGradeAfter ? `<span class="metric-pill pill-good">📊 Reading ${r0.readingGradeAfter}</span>` : ''}
+          <span class="metric-pill pill-good">✅ Accessible</span>
+        </div>
+      </div>
+      <p class="hint mb-1">💡 ${escHtml(r0.explanation)}</p>
+      <hr class="divider" />`;
+  }
+
+  // All rewrites as accept/reject cards
+  list.innerHTML = `<div class="label mb-1">All Suggested Rewrites</div>` +
+    (d.rewrites || []).map((r, idx) => `
+    <div class="rewrite-item" id="rw-${idx}">
+      <h4>
+        <span class="issue-tag ${tagMap[r.type]||'tag-read'}">${r.type}</span>
+        ${escHtml(r.location)}
+      </h4>
+      <div class="ba-pair" style="margin-bottom:.5rem">
+        <div class="ba-box before" style="font-size:.82rem">${escHtml(r.before)}</div>
+        <div class="ba-box after"  style="font-size:.82rem">${escHtml(r.after)}</div>
+      </div>
+      <p class="hint">💡 ${escHtml(r.explanation)}</p>
+      <div class="action-row">
+        <button class="btn btn-primary btn-sm" onclick="acceptRewrite(${idx})">✓ Accept</button>
+        <button class="btn btn-outline btn-sm" onclick="editRewrite(${idx})">✏️ Edit</button>
+        <button class="btn btn-outline btn-sm" onclick="rejectRewrite(${idx})">✗ Reject</button>
+      </div>
+    </div>`).join('');
+}
+
+function acceptRewrite(idx) {
+  const el = document.getElementById(`rw-${idx}`);
+  el.style.opacity = '.5';
+  el.style.borderColor = 'var(--accent)';
+  el.querySelector('.action-row').innerHTML = `<span style="color:var(--accent);font-size:.85rem;font-weight:600">✅ Accepted</span>`;
+  toast('Rewrite accepted');
+}
+function rejectRewrite(idx) {
+  const el = document.getElementById(`rw-${idx}`);
+  el.style.opacity = '.4';
+  el.querySelector('.action-row').innerHTML = `<span style="color:var(--warn);font-size:.85rem;font-weight:600">✗ Rejected</span>`;
+  toast('Rewrite rejected');
+}
+function editRewrite(idx) {
+  if (!rewriteData) return;
+  const r = rewriteData.rewrites[idx];
+  const el = document.getElementById(`rw-${idx}`);
+  const afterBox = el.querySelectorAll('.ba-box.after')[0];
+  afterBox.innerHTML = `<div class="ba-label">After (editing)</div>
+    <textarea style="width:100%;font-size:.82rem;line-height:1.6;border:1.5px solid var(--accent);border-radius:6px;padding:.5rem" rows="5">${r.after}</textarea>`;
+  el.querySelector('.action-row').innerHTML = `
+    <button class="btn btn-primary btn-sm" onclick="saveEdit(${idx})">💾 Save Edit</button>
+    <button class="btn btn-outline btn-sm" onclick="rejectRewrite(${idx})">✗ Reject</button>`;
+}
+function saveEdit(idx) {
+  const el = document.getElementById(`rw-${idx}`);
+  const ta = el.querySelector('textarea');
+  if (ta && rewriteData) rewriteData.rewrites[idx].after = ta.value;
+  acceptRewrite(idx);
+}
+
+// ── STEP 3 — COMPLIANCE ────────────────────────────────────
+async function generateCompliance() {
+  if (!currentContent || !analysisData) return;
+
+  document.getElementById('complianceLoading').style.display = 'flex';
+  document.getElementById('complianceResult').classList.remove('visible');
+
+  const systemPrompt = `You are AccessLearn AI™ generating a formal WCAG 2.2 compliance report.
+Return ONLY valid JSON — no markdown fences.
+
+Schema:
+{
+  "reportTitle": "WCAG 2.2 AA Accessibility Compliance Report",
+  "generatedDate": "<today's date>",
+  "overallStatus": "Non-Compliant|Partially Compliant|Compliant",
+  "criteria": [
+    {
+      "criterion": "1.1.1",
+      "name": "Non-text Content",
+      "level": "A",
+      "status": "Pass|Fail|Warning|N/A",
+      "finding": "<brief finding>"
+    },
+    {
+      "criterion": "1.3.1",
+      "name": "Info and Relationships",
+      "level": "A",
+      "status": "Pass|Fail|Warning|N/A",
+      "finding": "<brief finding>"
+    },
+    {
+      "criterion": "1.4.3",
+      "name": "Contrast (Minimum)",
+      "level": "AA",
+      "status": "Pass|Fail|Warning|N/A",
+      "finding": "<brief finding>"
+    },
+    {
+      "criterion": "3.1.5",
+      "name": "Reading Level",
+      "level": "AAA",
+      "status": "Pass|Fail|Warning|N/A",
+      "finding": "<brief finding>"
+    },
+    {
+      "criterion": "3.1.1",
+      "name": "Language of Page",
+      "level": "A",
+      "status": "Pass|Fail|Warning|N/A",
+      "finding": "<brief finding>"
+    },
+    {
+      "criterion": "2.4.6",
+      "name": "Headings and Labels",
+      "level": "AA",
+      "status": "Pass|Fail|Warning|N/A",
+      "finding": "<brief finding>"
+    }
+  ],
+  "udlFindings": "<2-3 sentence UDL framework assessment>",
+  "disabilityStandardsNote": "<1-2 sentences re Australian Disability Standards for Education 2005>",
+  "recommendations": ["<rec 1>", "<rec 2>", "<rec 3>"]
+}`;
+
+  try {
+    const raw = await callClaude(systemPrompt,
+      `Generate a WCAG 2.2 compliance report for this content. Score: ${analysisData?.score}/100.\n\n${currentContent.substring(0,3000)}`);
+    const cleaned = raw.replace(/```json|```/g, '').trim();
+    complianceData = JSON.parse(cleaned);
+    renderCompliance(complianceData);
+  } catch(e) {
+    document.getElementById('complianceLoading').style.display = 'none';
+    toast('Compliance error: ' + e.message, 5000);
+    return;
+  }
+
+  document.getElementById('complianceLoading').style.display = 'none';
+  document.getElementById('complianceResult').classList.add('visible');
+  highlightStep(4);
+}
+
+function renderCompliance(d) {
+  const statusColor = { 'Pass':'status-pass','Fail':'status-fail','Warning':'status-warn','N/A':'status-warn' };
+  const overallCol = d.overallStatus === 'Compliant' ? 'status-pass' : d.overallStatus === 'Partially Compliant' ? 'status-warn' : 'status-fail';
+
+  document.getElementById('complianceContent').innerHTML = `
+    <div style="background:#fff;border:1.5px solid var(--border);border-radius:var(--radius);padding:1.5rem;margin-bottom:1.2rem">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:1rem;margin-bottom:1.2rem">
+        <div>
+          <div class="label">Report Title</div>
+          <div style="font-family:'DM Serif Display',serif;font-size:1.2rem">${d.reportTitle}</div>
+        </div>
+        <div style="text-align:right">
+          <div class="label">Overall Status</div>
+          <div class="btn btn-sm ${d.overallStatus==='Compliant'?'btn-primary':d.overallStatus.includes('Partial')?'':'btn-warn'}"
+               style="${d.overallStatus.includes('Partial')?'background:var(--gold)':''}">${d.overallStatus}</div>
+        </div>
+      </div>
+      <table class="compliance-table">
+        <thead>
+          <tr><th>Criterion</th><th>Name</th><th>Level</th><th>Status</th><th>Finding</th></tr>
+        </thead>
+        <tbody>
+          ${(d.criteria||[]).map(c => `
+            <tr>
+              <td><code style="font-family:'JetBrains Mono',monospace;font-size:.82rem">${c.criterion}</code></td>
+              <td>${c.name}</td>
+              <td><span style="font-size:.75rem;font-weight:700">${c.level}</span></td>
+              <td><span class="${statusColor[c.status]||'status-warn'}">${c.status}</span></td>
+              <td style="font-size:.82rem;color:var(--ink-soft)">${c.finding}</td>
+            </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;flex-wrap:wrap;margin-bottom:1.2rem">
+      <div style="background:#fff;border:1.5px solid var(--border);border-radius:var(--radius);padding:1.2rem">
+        <div class="label mb-1">📚 UDL Framework Assessment</div>
+        <p style="font-size:.88rem;line-height:1.7;color:var(--ink-soft)">${d.udlFindings||''}</p>
+      </div>
+      <div style="background:#fff;border:1.5px solid var(--border);border-radius:var(--radius);padding:1.2rem">
+        <div class="label mb-1">🇦🇺 Australian Disability Standards (2005)</div>
+        <p style="font-size:.88rem;line-height:1.7;color:var(--ink-soft)">${d.disabilityStandardsNote||''}</p>
+      </div>
+    </div>
+
+    <div style="background:var(--accent-lt);border:1.5px solid #8dd4b5;border-radius:var(--radius);padding:1.2rem">
+      <div class="label mb-1">✅ Priority Recommendations</div>
+      <ol style="padding-left:1.4rem;font-size:.88rem;line-height:2;color:var(--ink-soft)">
+        ${(d.recommendations||[]).map(r=>`<li>${r}</li>`).join('')}
+      </ol>
+    </div>`;
+}
+
+// ── Export ─────────────────────────────────────────────────
+function buildReportText() {
+  if (!complianceData || !analysisData) return 'No report generated yet.';
+  const d = complianceData;
+  const a = analysisData;
+  return `AccessLearn AI™ — Accessibility & WCAG 2.2 Report
+Generated: ${d.generatedDate || new Date().toLocaleDateString()}
+Overall Status: ${d.overallStatus}
+Accessibility Score: ${a.score}/100 (${a.scoreLabel})
+
+ISSUE SUMMARY
+  Readability Issues:      ${a.readabilityIssues}
+  Inclusivity Issues:      ${a.inclusivityIssues}
+  WCAG Issues:             ${a.wcagIssues}
+  Cognitive Load Issues:   ${a.cognitiveIssues}
+
+WCAG 2.2 CRITERIA
+${(d.criteria||[]).map(c=>`  [${c.status}] ${c.criterion} ${c.name} (Level ${c.level})\n         ${c.finding}`).join('\n')}
+
+UDL ASSESSMENT
+${d.udlFindings}
+
+AUSTRALIAN DISABILITY STANDARDS (2005)
+${d.disabilityStandardsNote}
+
+RECOMMENDATIONS
+${(d.recommendations||[]).map((r,i)=>`  ${i+1}. ${r}`).join('\n')}
+
+---
+AccessLearn AI™ by Equilearn Labs Pty Ltd
+Aligned with SDG 4 — Quality Education (Target 4.5)`;
+}
+
+function exportReport() {
+  const txt = buildReportText();
+  const blob = new Blob([txt], { type: 'text/plain' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'AccessLearn_Compliance_Report.txt';
+  a.click();
+  toast('Report downloaded');
+}
+
+function copyReport() {
+  navigator.clipboard.writeText(buildReportText())
+    .then(() => toast('Copied to clipboard'))
+    .catch(() => toast('Copy failed'));
+}
+
+// ── Utilities ──────────────────────────────────────────────
+function escHtml(str) {
+  if (!str) return '';
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+let toastTimer;
+function toast(msg, ms=2500) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), ms);
+}
+</script>
+</body>
+</html>
